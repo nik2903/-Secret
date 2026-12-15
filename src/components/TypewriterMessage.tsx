@@ -10,9 +10,11 @@ interface TypewriterMessageProps {
 }
 
 const MESSAGE_PARAGRAPHS = [
-  'Thank you for being my Secret Santa! 🎅🎁',
-  "I've shared two gift links with you. Feel free to choose whichever one you like best for me! 😊",
-  'Thank you for making my Secret Santa surprise special!',
+  '🎅 Hello, Secret Santa! 🎁',
+  "Surprise! Looks like you've got my name! 😄",
+  'Thank you for being my Secret Santa!',
+  "I've shared two gift links below. Feel free to choose whichever you like the most for me. No pressure, just pick the one you think is best! 😊",
+  'Thanks for making this Secret Santa fun! 🎄✨',
 ];
 
 export function TypewriterMessage({
@@ -52,15 +54,15 @@ export function TypewriterMessage({
       }
 
       const currentChar = chars[index - 1];
-      let delay = 26;
-      if (currentChar === '\n') delay = 220;
-      else if (currentChar === '!' || currentChar === '.') delay = 180;
-      else if (currentChar === ',') delay = 90;
+      let delay = 22;
+      if (currentChar === '\n') delay = 180;
+      else if (currentChar === '!' || currentChar === '.') delay = 140;
+      else if (currentChar === ',') delay = 75;
 
       timerId = window.setTimeout(step, delay);
     };
 
-    timerId = window.setTimeout(step, 260);
+    timerId = window.setTimeout(step, 240);
     return () => window.clearTimeout(timerId);
   }, [chars, replayKey, onComplete]);
 
