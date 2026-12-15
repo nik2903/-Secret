@@ -5,6 +5,7 @@ import { ThreeSantaBackground } from './components/ThreeSantaBackground';
 import { TypewriterMessage } from './components/TypewriterMessage';
 import { GiftShowcase } from './components/GiftShowcase';
 import { ConfettiBurst } from './components/ConfettiBurst';
+import { PeekingSantaHeader } from './components/PeekingSantaHeader';
 
 export default function App() {
   const [nameInput, setNameInput] = useState('');
@@ -42,18 +43,18 @@ export default function App() {
       <ThreeSantaBackground revealed={santaName !== null} burstKey={burstKey} />
       <ConfettiBurst burstKey={burstKey} />
 
-      <header className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-7 pb-3 flex items-center justify-center">
+      <header className="relative z-10 w-full max-w-[420px] mx-auto px-4 pt-6 pb-2 flex items-center justify-center">
         <motion.span
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-stone-950 text-center whitespace-nowrap shrink-0"
+          className="font-display text-[1.9rem] font-bold tracking-[-0.025em] text-stone-950 text-center whitespace-nowrap shrink-0"
         >
           Secret Santa 🎅
         </motion.span>
       </header>
 
-      <main className="relative z-10 flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-6 sm:py-10 flex flex-col justify-center">
+      <main className="relative z-10 flex-1 w-full max-w-[420px] mx-auto px-4 py-4 pb-8 flex flex-col justify-center">
         <AnimatePresence mode="wait">
           {!santaName ? (
             <motion.section
@@ -63,67 +64,71 @@ export default function App() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -14, scale: 0.97 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-md mx-auto rounded-2xl border border-stone-200 bg-white p-7 sm:p-9 shadow-[0_16px_48px_rgba(15,23,42,0.08)]"
+              className="w-full mx-auto"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase text-[#c41e3a]">
-                <motion.span
-                  animate={{ rotate: [0, -10, 10, 0] }}
-                  transition={{ repeat: Infinity, repeatDelay: 2.5, duration: 0.9 }}
-                  className="inline-flex"
-                >
-                  <Gift className="w-4 h-4" aria-hidden="true" />
-                </motion.span>
-                <span>Ho Ho Ho · Holiday Surprise</span>
-              </div>
+              <PeekingSantaHeader />
 
-              <h1 className="mt-3 font-display text-3xl sm:text-[2.35rem] font-bold text-stone-950 tracking-[-0.025em] leading-[1.15] [text-wrap:balance]">
-                Hello, Secret Santa! 🎅
-              </h1>
-
-              <p className="mt-3 text-base leading-relaxed text-stone-700 font-medium">
-                Type your name below to open your personal thank-you note and two gift ideas.
-              </p>
-
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-                <div>
-                  <label
-                    htmlFor="santa-name-input"
-                    className="block text-sm font-semibold text-stone-800 mb-2"
+              <div className="relative z-10 rounded-2xl border border-stone-200 bg-white p-6 pt-7 shadow-[0_16px_42px_rgba(15,23,42,0.08)]">
+                <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase text-[#c41e3a]">
+                  <motion.span
+                    animate={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ repeat: Infinity, repeatDelay: 2.5, duration: 0.9 }}
+                    className="inline-flex"
                   >
-                    Your Name
-                  </label>
-                  <input
-                    id="santa-name-input"
-                    type="text"
-                    value={nameInput}
-                    onChange={(e) => {
-                      setNameInput(e.target.value);
-                      if (nameError) setNameError('');
-                    }}
-                    placeholder="Enter your name..."
-                    autoFocus
-                    autoComplete="name"
-                    maxLength={50}
-                    className="w-full min-h-[48px] rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-900 placeholder-stone-400 focus:border-[#c41e3a] focus:outline-none focus:ring-2 focus:ring-[#c41e3a]/25 transition-colors"
-                  />
-                  {nameError && (
-                    <p role="alert" className="mt-2 text-sm font-medium text-[#c41e3a]">
-                      {nameError}
-                    </p>
-                  )}
+                    <Gift className="w-4 h-4" aria-hidden="true" />
+                  </motion.span>
+                  <span>Ho Ho Ho · Holiday Surprise</span>
                 </div>
 
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.015 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c41e3a] px-6 py-3 text-base font-semibold text-white hover:bg-[#a91830] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
-                >
-                  <Gift className="w-4 h-4" aria-hidden="true" />
-                  <span>Unwrap Gift Note</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </motion.button>
-              </form>
+                <h1 className="mt-2.5 font-display text-[1.85rem] font-bold text-stone-950 tracking-[-0.025em] leading-[1.15] [text-wrap:balance]">
+                  Hello, Secret Santa! 🎅
+                </h1>
+
+                <p className="mt-2.5 text-[15px] leading-relaxed text-stone-700 font-medium">
+                  Type your name below to open your personal thank-you note and two gift ideas.
+                </p>
+
+                <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+                  <div>
+                    <label
+                      htmlFor="santa-name-input"
+                      className="block text-sm font-semibold text-stone-800 mb-1.5"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="santa-name-input"
+                      type="text"
+                      value={nameInput}
+                      onChange={(e) => {
+                        setNameInput(e.target.value);
+                        if (nameError) setNameError('');
+                      }}
+                      placeholder="Enter your name..."
+                      autoFocus
+                      autoComplete="name"
+                      maxLength={50}
+                      className="w-full min-h-[48px] rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-900 placeholder-stone-400 focus:border-[#c41e3a] focus:outline-none focus:ring-2 focus:ring-[#c41e3a]/25 transition-colors"
+                    />
+                    {nameError && (
+                      <p role="alert" className="mt-2 text-sm font-medium text-[#c41e3a]">
+                        {nameError}
+                      </p>
+                    )}
+                  </div>
+
+                  <motion.button
+                    type="submit"
+                    whileHover={{ scale: 1.015 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c41e3a] px-6 py-3 text-base font-semibold text-white hover:bg-[#a91830] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+                  >
+                    <Gift className="w-4 h-4" aria-hidden="true" />
+                    <span>Unwrap Gift Note</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </motion.button>
+                </form>
+              </div>
             </motion.section>
           ) : (
             <motion.div
@@ -131,7 +136,7 @@ export default function App() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-8 py-2"
+              className="space-y-6 py-1"
             >
               <TypewriterMessage
                 santaName={santaName}
@@ -146,7 +151,7 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      <footer className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 py-5 text-center text-xs text-stone-500">
+      <footer className="relative z-10 w-full max-w-[420px] mx-auto px-4 py-4 text-center text-xs text-stone-500">
         Secret Santa 🎁 · Happy Holidays
       </footer>
     </div>

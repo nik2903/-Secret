@@ -23,6 +23,12 @@ interface SantaRig {
   baseY: number;
 }
 
+interface SnowmanRig {
+  root: THREE.Group;
+  headGroup: THREE.Group;
+  baseY: number;
+}
+
 interface Disposables {
   geometries: THREE.BufferGeometry[];
   materials: THREE.Material[];
@@ -71,6 +77,27 @@ function createSnowflakeTexture(renderer: THREE.WebGLRenderer): THREE.CanvasText
     grad.addColorStop(0, 'rgba(148, 178, 212, 0.95)');
     grad.addColorStop(0.45, 'rgba(186, 209, 232, 0.55)');
     grad.addColorStop(1, 'rgba(215, 230, 245, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return texture;
+}
+
+function createWarmBokehTexture(renderer: THREE.WebGLRenderer): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255, 224, 130, 0.95)');
+    grad.addColorStop(0.35, 'rgba(245, 166, 35, 0.55)');
+    grad.addColorStop(0.7, 'rgba(245, 158, 11, 0.16)');
+    grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
@@ -251,17 +278,35 @@ function createSantaCharacter(disposables: Disposables): SantaRig {
   const noseGeo = new THREE.SphereGeometry(0.085, 14, 14);
   const cheekGeo = new THREE.SphereGeometry(0.075, 12, 12);
   const eyeGeo = new THREE.SphereGeometry(0.042, 10, 10);
+  const browGeo = new THREE.CapsuleGeometry(0.032, 0.085, 6, 10);
+  const rimGeo = new THREE.TorusGeometry(0.105, 0.013, 8, 22);
+  const bridgeGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.075, 8);
+  const lensGeo = new THREE.CircleGeometry(0.095, 20);
+  const winkGeo = new THREE.TorusGeometry(0.042, 0.013, 8, 14, Math.PI);
   const beardMainGeo = new THREE.SphereGeometry(0.36, 20, 20);
   const beardTipGeo = new THREE.ConeGeometry(0.3, 0.42, 18);
   const mustacheGeo = new THREE.CapsuleGeometry(0.06, 0.16, 6, 12);
   const hatBrimGeo = new THREE.TorusGeometry(0.41, 0.1, 12, 28);
   const hatConeGeo = new THREE.ConeGeometry(0.4, 0.78, 22);
   const pomGeo = new THREE.SphereGeometry(0.12, 14, 14);
+  const lensMat = new THREE.MeshStandardMaterial({
+    color: 0x1e1815,
+    roughness: 0.18,
+    metalness: 0.25,
+    transparent: true,
+    opacity: 0.58,
+  });
+  disposables.materials.push(lensMat);
   disposables.geometries.push(
     headGeo,
     noseGeo,
     cheekGeo,
     eyeGeo,
+    browGeo,
+    rimGeo,
+    bridgeGeo,
+    lensGeo,
+    winkGeo,
     beardMainGeo,
     beardTipGeo,
     mustacheGeo,
@@ -284,11 +329,39 @@ function createSantaCharacter(disposables: Disposables): SantaRig {
     headGroup.add(cheek);
   });
 
-  [-0.14, 0.14].forEach((ex) => {
-    const eye = new THREE.Mesh(eyeGeo, eyeMat);
-    eye.position.set(ex, 0.09, 0.37);
-    headGroup.add(eye);
+  // Left eye (behind tinted round sunglasses lens) + Right eye (cheerful wink)
+  const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+  leftEye.position.set(-0.14, 0.09, 0.37);
+  headGroup.add(leftEye);
+
+  const winkEye = new THREE.Mesh(winkGeo, eyeMat);
+  winkEye.position.set(0.14, 0.07, 0.4);
+  headGroup.add(winkEye);
+
+  // Fluffy white eyebrows
+  [-0.14, 0.14].forEach((bx, idx) => {
+    const brow = new THREE.Mesh(browGeo, furTrimMat);
+    brow.rotation.z = idx === 0 ? 1.35 : -1.35;
+    brow.position.set(bx, 0.2, 0.37);
+    headGroup.add(brow);
   });
+
+  // Cool round black-rimmed glasses
+  [-0.14, 0.14].forEach((gx, idx) => {
+    const rim = new THREE.Mesh(rimGeo, eyeMat);
+    rim.position.set(gx, 0.09, 0.425);
+    rim.rotation.y = idx === 0 ? -0.18 : 0.18;
+    headGroup.add(rim);
+  });
+  const leftLens = new THREE.Mesh(lensGeo, lensMat);
+  leftLens.position.set(-0.14, 0.09, 0.422);
+  leftLens.rotation.y = -0.18;
+  headGroup.add(leftLens);
+
+  const glassesBridge = new THREE.Mesh(bridgeGeo, eyeMat);
+  glassesBridge.rotation.z = Math.PI / 2;
+  glassesBridge.position.set(0, 0.1, 0.435);
+  headGroup.add(glassesBridge);
 
   const beardMain = new THREE.Mesh(beardMainGeo, furTrimMat);
   beardMain.scale.set(1.05, 0.95, 0.8);
@@ -377,6 +450,171 @@ function createSantaCharacter(disposables: Disposables): SantaRig {
   root.add(sackNeck);
 
   return { root, wavingArm, headGroup, baseY: -2.45 };
+}
+
+function createSnowmanCharacter(disposables: Disposables): SnowmanRig {
+  const root = new THREE.Group();
+
+  const snowBodyMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.85,
+    metalness: 0.02,
+  });
+  const scarfRedMat = new THREE.MeshStandardMaterial({
+    color: 0xc81e32,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+  const hatBlackMat = new THREE.MeshStandardMaterial({
+    color: 0x1c1b1d,
+    roughness: 0.65,
+    metalness: 0.08,
+  });
+  const carrotMat = new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    roughness: 0.55,
+    metalness: 0.04,
+  });
+  const rosyMat = new THREE.MeshStandardMaterial({
+    color: 0xf08c8c,
+    roughness: 0.75,
+  });
+  disposables.materials.push(snowBodyMat, scarfRedMat, hatBlackMat, carrotMat, rosyMat);
+
+  const baseGeo = new THREE.SphereGeometry(0.68, 22, 22);
+  const torsoGeo = new THREE.SphereGeometry(0.51, 22, 22);
+  const headGeo = new THREE.SphereGeometry(0.39, 22, 22);
+  const buttonGeo = new THREE.SphereGeometry(0.048, 10, 10);
+  const smileDotGeo = new THREE.SphereGeometry(0.024, 8, 8);
+  const noseGeo = new THREE.ConeGeometry(0.068, 0.28, 14);
+  const cheekGeo = new THREE.SphereGeometry(0.065, 10, 10);
+  const scarfRingGeo = new THREE.TorusGeometry(0.35, 0.095, 12, 24);
+  const scarfTailGeo = new THREE.BoxGeometry(0.14, 0.42, 0.08);
+  const hatBrimGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.05, 24);
+  const hatCrownGeo = new THREE.CylinderGeometry(0.28, 0.31, 0.4, 24);
+  const hatBandGeo = new THREE.CylinderGeometry(0.315, 0.318, 0.08, 24);
+  const twigArmGeo = new THREE.CylinderGeometry(0.032, 0.045, 0.62, 8);
+  disposables.geometries.push(
+    baseGeo,
+    torsoGeo,
+    headGeo,
+    buttonGeo,
+    smileDotGeo,
+    noseGeo,
+    cheekGeo,
+    scarfRingGeo,
+    scarfTailGeo,
+    hatBrimGeo,
+    hatCrownGeo,
+    hatBandGeo,
+    twigArmGeo
+  );
+
+  // Lower & middle snowballs grounded neatly at y = 0
+  const baseBall = new THREE.Mesh(baseGeo, snowBodyMat);
+  baseBall.position.y = 0.6;
+  baseBall.castShadow = true;
+  baseBall.receiveShadow = true;
+  root.add(baseBall);
+
+  const torsoBall = new THREE.Mesh(torsoGeo, snowBodyMat);
+  torsoBall.position.y = 1.46;
+  torsoBall.castShadow = true;
+  torsoBall.receiveShadow = true;
+  root.add(torsoBall);
+
+  // 3 coal buttons on torso
+  [1.26, 1.46, 1.66].forEach((by, i) => {
+    const zOffset = i === 1 ? 0.5 : 0.46;
+    const btn = new THREE.Mesh(buttonGeo, hatBlackMat);
+    btn.position.set(0, by, zOffset);
+    root.add(btn);
+  });
+
+  // Cute twig arms
+  [-1, 1].forEach((dir) => {
+    const arm = new THREE.Mesh(twigArmGeo, hatBlackMat);
+    arm.position.set(dir * 0.62, 1.56, 0.08);
+    arm.rotation.z = dir * -0.92;
+    arm.castShadow = true;
+    root.add(arm);
+  });
+
+  // Festive crimson scarf around neck + hanging tails
+  const scarfRing = new THREE.Mesh(scarfRingGeo, scarfRedMat);
+  scarfRing.rotation.x = Math.PI / 2;
+  scarfRing.position.set(0, 1.88, 0.02);
+  root.add(scarfRing);
+
+  const tail1 = new THREE.Mesh(scarfTailGeo, scarfRedMat);
+  tail1.position.set(0.16, 1.64, 0.39);
+  tail1.rotation.z = 0.22;
+  tail1.rotation.x = -0.18;
+  const tail2 = new THREE.Mesh(scarfTailGeo, scarfRedMat);
+  tail2.scale.set(0.85, 0.85, 0.85);
+  tail2.position.set(0.26, 1.68, 0.33);
+  tail2.rotation.z = 0.38;
+  tail2.rotation.x = -0.14;
+  root.add(tail1, tail2);
+
+  // Snowman Head Group (eyes, carrot nose, rosy cheeks, dotted smile, black top hat + red ribbon)
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 2.2, 0);
+
+  const headBall = new THREE.Mesh(headGeo, snowBodyMat);
+  headBall.castShadow = true;
+  headGroup.add(headBall);
+
+  [-0.13, 0.13].forEach((ex) => {
+    const eye = new THREE.Mesh(buttonGeo, hatBlackMat);
+    eye.scale.setScalar(0.82);
+    eye.position.set(ex, 0.09, 0.35);
+    headGroup.add(eye);
+  });
+
+  [-0.19, 0.19].forEach((cx) => {
+    const cheek = new THREE.Mesh(cheekGeo, rosyMat);
+    cheek.scale.set(1, 0.8, 0.45);
+    cheek.position.set(cx, -0.02, 0.34);
+    headGroup.add(cheek);
+  });
+
+  const carrotNose = new THREE.Mesh(noseGeo, carrotMat);
+  carrotNose.rotation.x = Math.PI / 2 + 0.08;
+  carrotNose.position.set(0, 0.01, 0.48);
+  headGroup.add(carrotNose);
+
+  // Curved dotted coal smile
+  for (let i = -3; i <= 3; i++) {
+    const angle = i * 0.22;
+    const dot = new THREE.Mesh(smileDotGeo, hatBlackMat);
+    dot.position.set(
+      Math.sin(angle) * 0.17,
+      -0.14 + (i * i) * 0.011,
+      Math.cos(angle) * 0.365
+    );
+    headGroup.add(dot);
+  }
+
+  // Jaunty black top hat with red ribbon
+  const hatGroup = new THREE.Group();
+  hatGroup.position.set(0, 0.33, -0.02);
+  hatGroup.rotation.z = -0.1;
+  hatGroup.rotation.x = -0.08;
+
+  const hatBrim = new THREE.Mesh(hatBrimGeo, hatBlackMat);
+  hatBrim.castShadow = true;
+  const hatCrown = new THREE.Mesh(hatCrownGeo, hatBlackMat);
+  hatCrown.position.y = 0.22;
+  hatCrown.castShadow = true;
+  const hatBand = new THREE.Mesh(hatBandGeo, scarfRedMat);
+  hatBand.position.y = 0.07;
+
+  hatGroup.add(hatBrim, hatCrown, hatBand);
+  headGroup.add(hatGroup);
+  root.add(headGroup);
+
+  return { root, headGroup, baseY: -2.46 };
 }
 
 function createGiftBoxGroup(
@@ -485,7 +723,7 @@ function createCandyCaneGroup(
   return group;
 }
 
-function createSnowyPineTree(scale: number, disposables: Disposables): THREE.Group {
+function createSnowyPineTree(scale: number, disposables: Disposables, withLights = false): THREE.Group {
   const group = new THREE.Group();
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a35, roughness: 0.9 });
   const pineMat = new THREE.MeshStandardMaterial({ color: 0x1b663e, roughness: 0.78 });
@@ -522,6 +760,33 @@ function createSnowyPineTree(scale: number, disposables: Disposables): THREE.Gro
     group.add(snowCap);
   });
 
+  if (withLights) {
+    const bulbGeo = new THREE.SphereGeometry(0.062, 10, 10);
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color: 0xffe082,
+      emissive: 0xffb300,
+      emissiveIntensity: 1.5,
+      roughness: 0.25,
+    });
+    disposables.geometries.push(bulbGeo);
+    disposables.materials.push(bulbMat);
+
+    const lightOffsets = [
+      [0.72, 1.0, 0.68],
+      [-0.68, 1.12, 0.7],
+      [0.0, 1.35, 0.96],
+      [0.54, 1.82, 0.54],
+      [-0.52, 1.92, 0.56],
+      [0.12, 2.42, 0.46],
+      [-0.28, 2.52, 0.36],
+    ];
+    lightOffsets.forEach(([lx, ly, lz]) => {
+      const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+      bulb.position.set(lx, ly, lz);
+      group.add(bulb);
+    });
+  }
+
   const starGeo = new THREE.OctahedronGeometry(0.16, 0);
   disposables.geometries.push(starGeo);
   const star = new THREE.Mesh(starGeo, starMat);
@@ -530,6 +795,43 @@ function createSnowyPineTree(scale: number, disposables: Disposables): THREE.Gro
 
   group.scale.setScalar(scale);
   return group;
+}
+
+function createFairyLightsGarland(
+  points: THREE.Vector3[],
+  bulbCount: number,
+  disposables: Disposables
+): { group: THREE.Group; bulbMats: THREE.MeshStandardMaterial[] } {
+  const group = new THREE.Group();
+  const curve = new THREE.CatmullRomCurve3(points);
+  const cordGeo = new THREE.TubeGeometry(curve, 36, 0.022, 6, false);
+  const cordMat = new THREE.MeshStandardMaterial({ color: 0x3f3632, roughness: 0.7 });
+  const bulbGeo = new THREE.SphereGeometry(0.095, 12, 12);
+  disposables.geometries.push(cordGeo, bulbGeo);
+  disposables.materials.push(cordMat);
+
+  const cord = new THREE.Mesh(cordGeo, cordMat);
+  group.add(cord);
+
+  const bulbMats: THREE.MeshStandardMaterial[] = [];
+  for (let i = 0; i < bulbCount; i++) {
+    const t = (i + 0.5) / bulbCount;
+    const pt = curve.getPoint(t);
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color: 0xffecb3,
+      emissive: 0xffa726,
+      emissiveIntensity: 1.45,
+      roughness: 0.2,
+    });
+    disposables.materials.push(bulbMat);
+    bulbMats.push(bulbMat);
+
+    const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+    bulb.position.set(pt.x, pt.y - 0.08, pt.z);
+    group.add(bulb);
+  }
+
+  return { group, bulbMats };
 }
 
 function createHolidaySleighGroup(disposables: Disposables): THREE.Group {
@@ -696,34 +998,102 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
     snowFloor.receiveShadow = true;
     scene.add(snowFloor);
 
-    // 3D Hero Santa Claus positioned cleanly beside the centered UI
+    // 3D Hero Winking Santa Claus (left) + Cute Snowman (right)
     const santaRig = createSantaCharacter(disposables);
-    const isNarrow = width < 900;
-    santaRig.root.position.set(isNarrow ? -2.4 : -4.65, santaRig.baseY, isNarrow ? -1.2 : 1.1);
-    santaRig.root.rotation.y = 0.42;
-    santaRig.root.scale.setScalar(isNarrow ? 0.9 : 1.12);
+    santaRig.root.rotation.y = 0.38;
     scene.add(santaRig.root);
 
-    // Snowy Evergreen Trees in the right/background landscape
-    const treePlacements = [
-      { x: 5.2, z: -2.2, scale: 1.05 },
-      { x: 6.9, z: -5.5, scale: 1.35 },
-      { x: -7.5, z: -5.0, scale: 1.3 },
-      { x: 2.8, z: -8.5, scale: 1.25 },
-      { x: -3.2, z: -8.2, scale: 1.15 },
+    const snowmanRig = createSnowmanCharacter(disposables);
+    snowmanRig.root.rotation.y = -0.36;
+    scene.add(snowmanRig.root);
+
+    // Snowy Evergreen Trees (primary left & right lit trees adapt cleanly for mobile portrait vs wider screens)
+    const primaryRightTree = createSnowyPineTree(1.16, disposables, true);
+    const primaryLeftTree = createSnowyPineTree(1.3, disposables, true);
+    scene.add(primaryRightTree, primaryLeftTree);
+
+    const bgTreePlacements = [
+      { x: 6.9, z: -5.5, scale: 1.35, lit: true },
+      { x: 2.8, z: -8.5, scale: 1.25, lit: false },
+      { x: -3.2, z: -8.2, scale: 1.15, lit: false },
     ];
-    treePlacements.forEach((tp) => {
-      const tree = createSnowyPineTree(tp.scale, disposables);
+    bgTreePlacements.forEach((tp) => {
+      const tree = createSnowyPineTree(tp.scale, disposables, tp.lit);
       const driftY = Math.sin(tp.x * 0.22) * 0.25 + Math.cos(tp.z * 0.25) * 0.2 - 2.65;
       tree.position.set(tp.x, driftY, tp.z);
       scene.add(tree);
     });
 
+    // Warm golden string fairy lights draping cleanly in the upper corners & across mobile top
+    const leftGarland = createFairyLightsGarland(
+      [
+        new THREE.Vector3(-9.2, 4.7, -2.2),
+        new THREE.Vector3(-6.4, 3.85, -1.6),
+        new THREE.Vector3(-3.6, 4.35, -1.8),
+      ],
+      9,
+      disposables
+    );
+    const rightGarland = createFairyLightsGarland(
+      [
+        new THREE.Vector3(3.6, 4.35, -1.8),
+        new THREE.Vector3(6.4, 3.85, -1.6),
+        new THREE.Vector3(9.2, 4.7, -2.2),
+      ],
+      9,
+      disposables
+    );
+    const mobileTopGarland = createFairyLightsGarland(
+      [
+        new THREE.Vector3(-2.8, 4.9, -1.4),
+        new THREE.Vector3(0, 4.18, -1.2),
+        new THREE.Vector3(2.8, 4.9, -1.4),
+      ],
+      11,
+      disposables
+    );
+    scene.add(leftGarland.group, rightGarland.group, mobileTopGarland.group);
+    const fairyBulbMats = [
+      ...leftGarland.bulbMats,
+      ...rightGarland.bulbMats,
+      ...mobileTopGarland.bulbMats,
+    ];
+
+    // Warm golden bokeh glow particles framing both mobile and wider viewports
+    const bokehCount = 42;
+    const bokehPositions = new Float32Array(bokehCount * 3);
+    for (let i = 0; i < bokehCount; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const inMobileBand = i < 16;
+      bokehPositions[i * 3] = inMobileBand
+        ? side * (1.2 + Math.random() * 1.4)
+        : side * (3.2 + Math.random() * 5.8);
+      bokehPositions[i * 3 + 1] = inMobileBand
+        ? -2.0 + Math.random() * 6.5
+        : -0.8 + Math.random() * 5.4;
+      bokehPositions[i * 3 + 2] = -4.5 + Math.random() * 4.5;
+    }
+    const bokehGeo = new THREE.BufferGeometry();
+    bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPositions, 3));
+    const bokehTex = createWarmBokehTexture(renderer);
+    const bokehMat = new THREE.PointsMaterial({
+      size: 0.72,
+      map: bokehTex,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    });
+    disposables.geometries.push(bokehGeo);
+    disposables.materials.push(bokehMat);
+    disposables.textures.push(bokehTex);
+    const bokehPoints = new THREE.Points(bokehGeo, bokehMat);
+    scene.add(bokehPoints);
+
     // Grounded presents around Santa and opposite flank
     const groundedGifts = [
       { pos: [-5.8, -2.15, 1.9], color: 0x166534, ribbon: 0xe6b647, scale: 0.65, rotY: 0.4 },
       { pos: [4.8, -2.1, 1.5], color: 0xc81e32, ribbon: 0xe6b647, scale: 0.78, rotY: -0.5 },
-      { pos: [5.6, -2.2, 0.3], color: 0xffffff, ribbon: 0xc81e32, scale: 0.62, rotY: 0.25 },
+      { pos: [0.05, -2.28, 1.85], color: 0xc81e32, ribbon: 0xe6b647, scale: 0.48, rotY: 0.28 },
     ];
     groundedGifts.forEach((g) => {
       const box = createGiftBoxGroup(g.color, g.ribbon, g.scale, disposables);
@@ -738,10 +1108,10 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
     disposables.textures.push(candyTex);
 
     const floatGiftSpecs = [
-      { pos: [4.9, 2.2, 1.2], color: 0xc81e32, ribbon: 0xe6b647, scale: 0.85, phase: 0.5 },
-      { pos: [-5.4, 2.6, -0.8], color: 0x166534, ribbon: 0xe6b647, scale: 0.75, phase: 1.9 },
-      { pos: [5.9, -0.1, 0.4], color: 0xf4ece1, ribbon: 0xc81e32, scale: 0.74, phase: 3.1 },
-      { pos: [-2.8, 3.2, -3.2], color: 0xc81e32, ribbon: 0xffffff, scale: 0.7, phase: 4.4 },
+      { pos: [1.65, 3.35, 0.2], color: 0xc81e32, ribbon: 0xe6b647, scale: 0.56, phase: 0.5 },
+      { pos: [-1.75, 3.15, -0.4], color: 0x166534, ribbon: 0xe6b647, scale: 0.52, phase: 1.9 },
+      { pos: [4.9, 2.2, 1.2], color: 0xc81e32, ribbon: 0xe6b647, scale: 0.85, phase: 2.5 },
+      { pos: [-5.4, 2.6, -0.8], color: 0x166534, ribbon: 0xe6b647, scale: 0.75, phase: 3.1 },
     ];
     floatGiftSpecs.forEach((spec, idx) => {
       const box = createGiftBoxGroup(spec.color, spec.ribbon, spec.scale, disposables);
@@ -753,13 +1123,13 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
         basePos: new THREE.Vector3(spec.pos[0], spec.pos[1], spec.pos[2]),
         rotSpeed: new THREE.Vector3(0.1, 0.25, 0.08),
         floatSpeed: 0.8 + idx * 0.12,
-        floatAmp: 0.25,
+        floatAmp: 0.22,
         phase: spec.phase,
       });
     });
 
     const candySpecs = [
-      { pos: [3.8, 2.8, -1.0], scale: 0.78, phase: 1.2 },
+      { pos: [1.55, 2.25, -0.8], scale: 0.52, phase: 1.2 },
       { pos: [-4.1, 2.7, 0.2], scale: 0.72, phase: 2.8 },
     ];
     candySpecs.forEach((spec, idx) => {
@@ -842,6 +1212,44 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
+    let isPortraitMobile = width / height < 0.85;
+    const applySceneLayout = (w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      isPortraitMobile = aspect < 0.85;
+      const isCompact = w < 900;
+
+      if (isPortraitMobile) {
+        santaRig.root.position.set(-1.32, santaRig.baseY, 1.15);
+        santaRig.root.scale.setScalar(0.72);
+        snowmanRig.root.position.set(1.26, snowmanRig.baseY, 1.1);
+        snowmanRig.root.scale.setScalar(0.7);
+
+        primaryRightTree.position.set(1.92, -2.5, -1.65);
+        primaryRightTree.scale.setScalar(0.88);
+        primaryLeftTree.position.set(-1.98, -2.52, -2.15);
+        primaryLeftTree.scale.setScalar(0.84);
+
+        mobileTopGarland.group.visible = true;
+        leftGarland.group.visible = false;
+        rightGarland.group.visible = false;
+      } else {
+        santaRig.root.position.set(isCompact ? -3.1 : -4.25, santaRig.baseY, 1.0);
+        santaRig.root.scale.setScalar(isCompact ? 0.92 : 1.08);
+        snowmanRig.root.position.set(isCompact ? 3.05 : 4.15, snowmanRig.baseY, 1.0);
+        snowmanRig.root.scale.setScalar(isCompact ? 0.88 : 1.04);
+
+        primaryRightTree.position.set(5.55, -2.46, -1.65);
+        primaryRightTree.scale.setScalar(1.16);
+        primaryLeftTree.position.set(-6.2, -2.5, -3.5);
+        primaryLeftTree.scale.setScalar(1.25);
+
+        mobileTopGarland.group.visible = false;
+        leftGarland.group.visible = true;
+        rightGarland.group.visible = true;
+      }
+    };
+    applySceneLayout(width, height);
+
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
@@ -849,10 +1257,7 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      const narrow = w < 900;
-      santaRig.root.position.x = narrow ? -2.4 : -4.65;
-      santaRig.root.position.z = narrow ? -1.2 : 1.1;
-      santaRig.root.scale.setScalar(narrow ? 0.9 : 1.12);
+      applySceneLayout(w, h);
     };
     window.addEventListener('resize', handleResize);
 
@@ -912,11 +1317,13 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
       pointerCurrent.x = THREE.MathUtils.damp(pointerCurrent.x, pointerTarget.x, 4.5, rawDelta);
       pointerCurrent.y = THREE.MathUtils.damp(pointerCurrent.y, pointerTarget.y, 4.5, rawDelta);
 
-      const targetCamZ = revealedRef.current ? 11.4 : 12.2;
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, pointerCurrent.x * 0.7, 3.5, rawDelta);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, 0.9 + pointerCurrent.y * 0.35, 3.5, rawDelta);
+      const baseCamZ = isPortraitMobile ? 13.4 : 12.2;
+      const targetCamZ = revealedRef.current ? baseCamZ - 0.7 : baseCamZ;
+      const targetCamY = (isPortraitMobile ? 0.45 : 0.9) + pointerCurrent.y * 0.35;
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, pointerCurrent.x * 0.65, 3.5, rawDelta);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 3.5, rawDelta);
       camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamZ, 2.8, rawDelta);
-      camera.lookAt(0, 0.1, 0);
+      camera.lookAt(0, isPortraitMobile ? -0.15 : 0.1, 0);
 
       // Animate Santa waving cheerfully & joyful bounce
       const waveSpeed = revealedRef.current ? 4.8 : 3.2;
@@ -924,6 +1331,16 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
       santaRig.headGroup.rotation.y = Math.sin(elapsedTotal * 1.35) * 0.16;
       santaRig.headGroup.rotation.z = Math.sin(elapsedTotal * 1.7) * 0.07;
       santaRig.root.position.y = santaRig.baseY + Math.abs(Math.sin(elapsedTotal * 2.1)) * 0.12;
+
+      // Animate cute Snowman subtle sway & festive head tilt
+      snowmanRig.headGroup.rotation.y = Math.sin(elapsedTotal * 1.1 + 1.2) * 0.14;
+      snowmanRig.headGroup.rotation.z = Math.sin(elapsedTotal * 1.5 + 0.6) * 0.06;
+      snowmanRig.root.position.y = snowmanRig.baseY + Math.abs(Math.sin(elapsedTotal * 1.7 + 0.8)) * 0.07;
+
+      // Gently twinkle warm golden fairy light bulbs
+      for (let i = 0; i < fairyBulbMats.length; i++) {
+        fairyBulbMats[i].emissiveIntensity = 1.15 + 0.65 * Math.sin(elapsedTotal * 2.6 + i * 0.75);
+      }
 
       // Animate gliding holiday sleigh across the upper snowy sky
       const sleighCycle = ((elapsedTotal * 0.09) % 1) * 2 - 1; // -1 to 1

@@ -115,12 +115,12 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
       }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div className="flex items-center justify-between gap-2 mb-5">
         <div>
-          <h3 className="font-display text-2xl sm:text-3xl font-bold text-stone-950 tracking-[-0.02em]">
+          <h3 className="font-display text-2xl font-bold text-stone-950 tracking-[-0.02em]">
             Two Gift Links 🎁
           </h3>
-          <p className="mt-0.5 text-sm font-medium text-stone-700">
+          <p className="mt-0.5 text-xs font-medium text-stone-700">
             Whichever one you like best
           </p>
         </div>
@@ -129,7 +129,7 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
           type="button"
           onClick={() => setShowSantaHats((prev) => !prev)}
           aria-pressed={showSantaHats}
-          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a] ${
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a] ${
             showSantaHats
               ? 'border-[#c41e3a]/30 bg-[#fff1f2] text-[#b01831] hover:bg-[#ffe4e6]'
               : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50'
@@ -140,7 +140,7 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+      <div className="grid grid-cols-1 gap-6">
         {GIFT_OPTIONS.map((item, idx) => {
           const isFallback = failedImages[item.id];
           const isCopied = copiedId === item.id;
@@ -189,12 +189,12 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                       stiffness: 380,
                       damping: 20,
                     }}
-                    className={`absolute -top-7 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a] rounded-lg ${
-                      isRightHat ? '-right-4' : '-left-4'
+                    className={`absolute -top-6 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a] rounded-lg ${
+                      isRightHat ? '-right-2' : '-left-2'
                     }`}
                   >
                     <SantaHatIllustration
-                      className={`w-20 h-16 sm:w-24 sm:h-[76px] drop-shadow-md ${
+                      className={`w-20 h-16 drop-shadow-md ${
                         isRightHat ? '-scale-x-100' : ''
                       }`}
                     />
@@ -228,7 +228,7 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                 )}
               </a>
 
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-stone-600">
                     <span>Gift 0{idx + 1}</span>
