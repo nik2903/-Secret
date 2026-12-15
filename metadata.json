@@ -1,0 +1,6 @@
+{
+  "name": "Secret Santa Gift Note",
+  "description": "A Secret Santa one-page surprise with a 3D animated winter background, typewriter thank-you note, and two curated gift links.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
