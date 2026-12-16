@@ -1219,15 +1219,15 @@ export function ThreeSantaBackground({ revealed, burstKey }: ThreeSantaBackgroun
       const isCompact = w < 900;
 
       if (isPortraitMobile) {
-        santaRig.root.position.set(-1.32, santaRig.baseY, 1.15);
-        santaRig.root.scale.setScalar(0.72);
-        snowmanRig.root.position.set(1.26, snowmanRig.baseY, 1.1);
-        snowmanRig.root.scale.setScalar(0.7);
+        santaRig.root.position.set(-1.18, santaRig.baseY, 1.15);
+        santaRig.root.scale.setScalar(0.68);
+        snowmanRig.root.position.set(1.16, snowmanRig.baseY, 1.1);
+        snowmanRig.root.scale.setScalar(0.66);
 
-        primaryRightTree.position.set(1.92, -2.5, -1.65);
-        primaryRightTree.scale.setScalar(0.88);
-        primaryLeftTree.position.set(-1.98, -2.52, -2.15);
-        primaryLeftTree.scale.setScalar(0.84);
+        primaryRightTree.position.set(1.78, -2.5, -1.65);
+        primaryRightTree.scale.setScalar(0.84);
+        primaryLeftTree.position.set(-1.82, -2.52, -2.15);
+        primaryLeftTree.scale.setScalar(0.8);
 
         mobileTopGarland.group.visible = true;
         leftGarland.group.visible = false;

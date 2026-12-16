@@ -4,7 +4,7 @@ export function PeekingSantaHeader() {
   return (
     <div
       aria-hidden="true"
-      className="relative z-20 mx-auto w-[228px] -mb-[14px] pointer-events-none select-none"
+      className="relative z-20 mx-auto w-[204px] sm:w-[224px] -mb-[13px] pointer-events-none select-none"
     >
       <motion.svg
         viewBox="0 0 260 118"

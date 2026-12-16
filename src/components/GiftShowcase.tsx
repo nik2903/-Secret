@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, Gift, Check, Copy } from 'lucide-react';
+import { ExternalLink, Gift, Check, Copy, ArrowLeft } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
 interface GiftOption {
@@ -29,14 +29,25 @@ const GIFT_OPTIONS: GiftOption[] = [
     imagePositionClass: 'object-[50%_75%]',
   },
   {
-    id: 'sarkar-gambit',
+    id: 'sarkar-legacy-set',
     brand: 'Sarkar',
-    category: 'Eau De Parfum',
-    title: 'Gambit by Sarkar',
-    subtitle: 'Woody-spicy signature fragrance with bergamot, ginger, and vetiver.',
-    url: 'https://www.sarkar.store/products/gambit',
-    image: '/assets/aistudio/image_cb2f8372.png',
-    imageAlt: 'Gambit Eau De Parfum bottle by Sarkar',
+    category: 'Perfume Gift Set',
+    title: 'The Legacy Set (4 × 20ml)',
+    subtitle: 'Four signatures — Sarkar, Orion, Noble & Throne (20 ml each) in a premium leather-textured case.',
+    url: 'https://www.sarkar.store/products/the-legacy-set-4-20ml',
+    image: 'https://cdn.shopify.com/s/files/1/0937/2778/5239/files/image_1.webp?v=1787734815',
+    imageAlt: 'The Legacy Set (4 × 20ml) Perfume Gift Set by Sarkar',
+    imagePositionClass: 'object-center',
+  },
+  {
+    id: 'sonata-poze-watch',
+    brand: 'Poze by Sonata',
+    category: 'Analog Watch',
+    title: 'Poze Quartz Blue Dial Leather Watch',
+    subtitle: 'Blue round dial with brown leather strap and quartz analog movement (SP70117SL01W).',
+    url: 'https://www.sonatawatches.in/product/poze-by-sonata-quartz-analog-blue-dial-brown-leather-strap-watch-for-men-sp70117sl01w.html?lang=en_IN',
+    image: 'https://www.sonatawatches.in/dw/image/v2/BKDD_PRD/on/demandware.static/-/Sites-titan-master-catalog/default/dw67eeedb5/images/Sonata/Catalog/SP70117SL01W_1.jpg',
+    imageAlt: 'Poze by Sonata Quartz Analog Blue Dial Brown Leather Strap Watch for Men',
     imagePositionClass: 'object-center',
   },
 ];
@@ -78,9 +89,10 @@ function SantaHatIllustration({ className = '' }: { className?: string }) {
 
 interface GiftShowcaseProps {
   visible: boolean;
+  onBackToNote?: () => void;
 }
 
-export function GiftShowcase({ visible }: GiftShowcaseProps) {
+export function GiftShowcase({ visible, onBackToNote }: GiftShowcaseProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showSantaHats, setShowSantaHats] = useState(true);
@@ -115,10 +127,21 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
       }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="flex items-center justify-between gap-2 mb-5">
-        <div>
-          <h3 className="font-display text-2xl font-bold text-stone-950 tracking-[-0.02em]">
-            Two Gift Links 🎁
+      {onBackToNote && (
+        <button
+          type="button"
+          onClick={onBackToNote}
+          className="mb-3 inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:border-stone-300 hover:bg-stone-50 hover:text-stone-950 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a]"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Back to Secret Note</span>
+        </button>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-5">
+        <div className="min-w-0">
+          <h3 className="font-display text-[1.35rem] sm:text-2xl font-bold text-stone-950 tracking-[-0.02em]">
+            Three Gift Links 🎁
           </h3>
           <p className="mt-0.5 text-xs font-medium text-stone-700">
             Whichever one you like best
@@ -189,12 +212,12 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                       stiffness: 380,
                       damping: 20,
                     }}
-                    className={`absolute -top-6 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a] rounded-lg ${
-                      isRightHat ? '-right-2' : '-left-2'
+                    className={`absolute -top-5 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a] rounded-lg ${
+                      isRightHat ? '-right-1' : '-left-1'
                     }`}
                   >
                     <SantaHatIllustration
-                      className={`w-20 h-16 drop-shadow-md ${
+                      className={`w-[72px] h-[58px] sm:w-20 sm:h-16 drop-shadow-md ${
                         isRightHat ? '-scale-x-100' : ''
                       }`}
                     />
@@ -228,7 +251,7 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                 )}
               </a>
 
-              <div className="flex flex-1 flex-col justify-between p-5">
+              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-stone-600">
                     <span>Gift 0{idx + 1}</span>
@@ -238,12 +261,12 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                     <span>{item.category}</span>
                   </div>
 
-                  <h4 className="mt-2 font-display text-xl font-bold text-stone-950 tracking-[-0.015em] leading-snug">
+                  <h4 className="mt-1.5 font-display text-lg sm:text-xl font-bold text-stone-950 tracking-[-0.015em] leading-snug">
                     {item.title}
                   </h4>
 
                   {item.sizeNote && (
-                    <p className="mt-2 text-sm font-bold text-[#c41e3a]">
+                    <p className="mt-1.5 text-sm font-bold text-[#c41e3a]">
                       {item.sizeNote}
                     </p>
                   )}
@@ -253,12 +276,12 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-stone-100 flex items-center gap-3">
+                <div className="mt-5 pt-4 border-t border-stone-100 flex items-center gap-2.5">
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#c41e3a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#a91830] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+                    className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c41e3a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#a91830] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
                   >
                     <span>Open Gift Link</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -268,7 +291,7 @@ export function GiftShowcase({ visible }: GiftShowcaseProps) {
                     type="button"
                     onClick={() => handleCopyLink(item.id, item.url)}
                     aria-label={`Copy link for ${item.title}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-medium text-stone-700 hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a]"
+                    className="min-h-[46px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm font-medium text-stone-700 hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c41e3a]"
                   >
                     {isCopied ? (
                       <>

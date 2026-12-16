@@ -10,7 +10,7 @@ import { PeekingSantaHeader } from './components/PeekingSantaHeader';
 export default function App() {
   const [nameInput, setNameInput] = useState('');
   const [santaName, setSantaName] = useState<string | null>(null);
-  const [typingDone, setTypingDone] = useState(false);
+  const [showGifts, setShowGifts] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
   const [nameError, setNameError] = useState('');
@@ -23,38 +23,46 @@ export default function App() {
       return;
     }
     setNameError('');
-    setTypingDone(false);
+    setShowGifts(false);
     setSantaName(trimmed);
     setBurstKey((b) => b + 1);
   };
 
-  const handleTypingComplete = useCallback(() => {
-    setTypingDone(true);
-  }, []);
+  const handleTypingComplete = useCallback(() => {}, []);
 
   const handleReplay = useCallback(() => {
-    setTypingDone(false);
     setReplayKey((k) => k + 1);
     setBurstKey((b) => b + 1);
   }, []);
 
+  const handleContinueToGifts = useCallback(() => {
+    setShowGifts(true);
+    setBurstKey((b) => b + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleBackToNote = useCallback(() => {
+    setShowGifts(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   return (
-    <div className="relative min-h-screen w-full text-stone-900 flex flex-col">
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden text-stone-900 flex flex-col">
       <ThreeSantaBackground revealed={santaName !== null} burstKey={burstKey} />
       <ConfettiBurst burstKey={burstKey} />
 
-      <header className="relative z-10 w-full max-w-[420px] mx-auto px-4 pt-6 pb-2 flex items-center justify-center">
+      <header className="relative z-10 w-full max-w-[430px] mx-auto px-4 sm:px-5 pt-5 pb-1.5 flex items-center justify-center">
         <motion.span
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-[1.9rem] font-bold tracking-[-0.025em] text-stone-950 text-center whitespace-nowrap shrink-0"
+          className="font-display text-[1.75rem] sm:text-[1.9rem] font-bold tracking-[-0.025em] text-stone-950 text-center whitespace-nowrap shrink-0"
         >
           Secret Santa 🎅
         </motion.span>
       </header>
 
-      <main className="relative z-10 flex-1 w-full max-w-[420px] mx-auto px-4 py-4 pb-8 flex flex-col justify-center">
+      <main className="relative z-10 flex-1 w-full max-w-[430px] mx-auto px-4 sm:px-5 py-3 pb-7 flex flex-col justify-center">
         <AnimatePresence mode="wait">
           {!santaName ? (
             <motion.section
@@ -68,24 +76,24 @@ export default function App() {
             >
               <PeekingSantaHeader />
 
-              <div className="relative z-10 rounded-2xl border border-stone-200 bg-white p-6 pt-7 shadow-[0_16px_42px_rgba(15,23,42,0.08)]">
-                <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase text-[#c41e3a]">
+              <div className="relative z-10 rounded-2xl border border-stone-200 bg-white p-5 pt-6 sm:p-6 sm:pt-7 shadow-[0_16px_42px_rgba(15,23,42,0.08)]">
+                <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-[#c41e3a]">
                   <motion.span
                     animate={{ rotate: [0, -10, 10, 0] }}
                     transition={{ repeat: Infinity, repeatDelay: 2.5, duration: 0.9 }}
-                    className="inline-flex"
+                    className="inline-flex shrink-0"
                   >
                     <Gift className="w-4 h-4" aria-hidden="true" />
                   </motion.span>
                   <span>Ho Ho Ho · Holiday Surprise</span>
                 </div>
 
-                <h1 className="mt-2.5 font-display text-[1.85rem] font-bold text-stone-950 tracking-[-0.025em] leading-[1.15] [text-wrap:balance]">
+                <h1 className="mt-2 font-display text-[1.65rem] sm:text-[1.85rem] font-bold text-stone-950 tracking-[-0.025em] leading-[1.15] [text-wrap:balance]">
                   Hello, Secret Santa! 🎅
                 </h1>
 
-                <p className="mt-2.5 text-[15px] leading-relaxed text-stone-700 font-medium">
-                  Type your name below to open your personal thank-you note and two gift ideas.
+                <p className="mt-2 text-[14.5px] sm:text-[15px] leading-relaxed text-stone-700 font-medium">
+                  Type your name below to open your personal thank-you note and three gift ideas.
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
@@ -123,35 +131,46 @@ export default function App() {
                     whileTap={{ scale: 0.98 }}
                     className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c41e3a] px-6 py-3 text-base font-semibold text-white hover:bg-[#a91830] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
                   >
-                    <Gift className="w-4 h-4" aria-hidden="true" />
+                    <Gift className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Unwrap Gift Note</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </motion.button>
                 </form>
               </div>
             </motion.section>
-          ) : (
+          ) : !showGifts ? (
             <motion.div
-              key="revealed-note"
+              key="note-step"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-6 py-1"
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="py-1"
             >
               <TypewriterMessage
                 santaName={santaName}
                 replayKey={replayKey}
                 onComplete={handleTypingComplete}
                 onReplay={handleReplay}
+                onContinue={handleContinueToGifts}
               />
-
-              <GiftShowcase visible={typingDone} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="gifts-step"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="py-1"
+            >
+              <GiftShowcase visible onBackToNote={handleBackToNote} />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
 
-      <footer className="relative z-10 w-full max-w-[420px] mx-auto px-4 py-4 text-center text-xs text-stone-500">
+      <footer className="relative z-10 w-full max-w-[430px] mx-auto px-4 sm:px-5 py-4 text-center text-xs text-stone-500">
         Secret Santa 🎁 · Happy Holidays
       </footer>
     </div>
